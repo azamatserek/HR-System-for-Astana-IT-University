@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Vacancies - AITU HR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body class="admin-body">
+
+<%- include('../partials/admin-nav') %>
+
+<div class="admin-wrap">
+  <div class="page-header">
+    <div>
+      <h1>Manage Vacancies</h1>
+      <p class="page-sub"><%= jobs.length %> total positions</p>
+    </div>
+    <a href="/admin/jobs/new" class="btn btn-primary">+ Post New Vacancy</a>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Position</th><th>Department</th><th>Type</th><th>Status</th><th>Apps</th><th>Views</th><th>Deadline</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% jobs.forEach(function(job) { %>
+        <tr>
+          <td><strong><%= job.title %></strong></td>
+          <td class="text-muted"><%= job.department %></td>
+          <td><span class="type-badge type-<%= job.type.replace('-','') %>"><%= job.type %></span></td>
+          <td><span class="status-badge status-<%= job.status %>"><%= job.status %></span></td>
+          <td>
+            <a href="/applications/job/<%= job.id %>" class="apps-link">
+              <%= job.app_count %>
+              <% if (job.new_count > 0) { %><span class="new-dot"><%= job.new_count %> new</span><% } %>
+            </a>
+          </td>
+          <td class="text-muted"><%= job.view_count %></td>
+          <td class="text-muted"><%= job.deadline ? new Date(job.deadline).toLocaleDateString('en-GB') : '-' %></td>
+          <td class="td-actions">
+            <a href="/admin/jobs/<%= job.id %>/edit" class="btn btn-ghost btn-xs">Edit</a>
+            <a href="/applications/job/<%= job.id %>" class="btn btn-primary btn-xs">Apps</a>
+            <form method="POST" action="/admin/jobs/<%= job.id %>/delete" style="display:inline" onsubmit="return confirm('Close this vacancy?')">
+              <button class="btn btn-danger btn-xs">Close</button>
+            </form>
+          </td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+</body>
+</html>

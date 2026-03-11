@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR Dashboard - AITU</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body class="admin-body">
+
+<%- include('../partials/admin-nav') %>
+
+<div class="admin-wrap">
+  <div class="page-header">
+    <div>
+      <h1>HR Dashboard</h1>
+      <p class="page-sub">Welcome back, <%= locals.user ? (locals.user.full_name || locals.user.email) : '' %></p>
+    </div>
+    <a href="/admin/jobs/new" class="btn btn-primary">+ Post New Vacancy</a>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card kpi-blue">
+      <div class="kpi-val"><%= stats.totalJobs %></div>
+      <div class="kpi-lbl">Active Vacancies</div>
+    </div>
+    <div class="kpi-card kpi-orange">
+      <div class="kpi-val"><%= stats.newApplications %></div>
+      <div class="kpi-lbl">New Applications</div>
+    </div>
+    <div class="kpi-card kpi-green">
+      <div class="kpi-val"><%= stats.totalApplications %></div>
+      <div class="kpi-lbl">Total Applications</div>
+    </div>
+    <div class="kpi-card kpi-purple">
+      <div class="kpi-val"><%= stats.totalViews %></div>
+      <div class="kpi-lbl">Total Job Views</div>
+    </div>
+  </div>
+
+  <div class="dash-grid">
+    <div class="dash-card">
+      <div class="dash-card-header">
+        <h2>Recent Applications</h2>
+        <% if (stats.newApplications > 0) { %><span class="badge-new"><%= stats.newApplications %> new</span><% } %>
+      </div>
+      <% if (recentApplications.length === 0) { %>
+        <p class="text-muted">No applications yet.</p>
+      <% } else { %>
+        <div class="recent-list">
+          <% recentApplications.forEach(function(app) { %>
+            <a href="/applications/<%= app.id %>" class="recent-item">
+              <div class="r-avatar"><%= app.full_name.charAt(0).toUpperCase() %></div>
+              <div class="r-info">
+                <strong><%= app.full_name %></strong>
+                <span><%= app.job_title %></span>
+              </div>
+              <div class="r-right">
+                <span class="status-badge status-<%= app.status %>"><%= app.status %></span>
+                <span class="r-date"><%= new Date(app.created_at).toLocaleDateString('en-GB') %></span>
+              </div>
+            </a>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="dash-card">
+      <div class="dash-card-header">
+        <h2>Job Performance</h2>
+        <a href="/admin/jobs" class="link-sm">View all</a>
+      </div>
+      <% if (jobStats.length === 0) { %>
+        <p class="text-muted">No jobs posted yet.</p>
+      <% } else { %>
+        <div class="job-perf-list">
+          <% jobStats.forEach(function(job) { %>
+            <div class="job-perf-row">
+              <div class="jp-info">
+                <a href="/admin/jobs/<%= job.id %>/edit" class="jp-title"><%= job.title %></a>
+                <span class="jp-dept"><%= job.department %></span>
+              </div>
+              <div class="jp-stats">
+                <div class="jp-stat"><span class="jp-num"><%= job.app_count %></span><span class="jp-lbl">apps</span></div>
+                <div class="jp-stat"><span class="jp-num"><%= job.view_count %></span><span class="jp-lbl">views</span></div>
+                <a href="/applications/job/<%= job.id %>" class="btn btn-primary btn-xs">Review</a>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+</body>
+</html>

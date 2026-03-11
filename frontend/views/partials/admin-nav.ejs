@@ -1,0 +1,21 @@
+<nav class="navbar navbar-admin">
+  <div class="nav-inner">
+    <a href="/admin/dashboard" class="nav-brand">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="#0057FF"/>
+        <path d="M8 22L14 10L20 18L24 14" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="24" cy="14" r="2" fill="white"/>
+      </svg>
+      <span class="brand-text">AITU <span class="brand-sub">HR Panel</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="/admin/dashboard" class="nav-link">Dashboard</a>
+      <a href="/admin/jobs" class="nav-link">Vacancies</a>
+      <% if (locals.user && locals.user.role === 'admin') { %>
+        <a href="/admin/users" class="nav-link">Users</a>
+      <% } %>
+      <a href="/jobs" target="_blank" class="nav-link">Public Site</a>
+      <a href="/logout" class="nav-link nav-link--logout">Logout</a>
+    </div>
+  </div>
+</nav>

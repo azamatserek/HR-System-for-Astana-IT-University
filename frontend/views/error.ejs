@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Error - AITU Careers</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<%- include('partials/nav') %>
+<div class="container">
+  <div class="empty-state" style="padding:80px 0">
+    <div class="empty-icon">&#9888;</div>
+    <h2>Oops</h2>
+    <p><%= message || 'Something went wrong.' %></p>
+    <a href="/jobs" class="btn btn-primary">Back to Vacancies</a>
+  </div>
+</div>
+<%- include('partials/footer') %>
+</body>
+</html>

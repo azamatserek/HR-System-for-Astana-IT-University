@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= job.title %> - AITU Careers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+
+<%- include('../partials/nav') %>
+
+<div class="container">
+  <div class="breadcrumb"><a href="/jobs">Back to Vacancies</a></div>
+
+  <div class="detail-layout">
+    <div class="detail-main">
+      <div class="detail-header">
+        <span class="dept-badge dept-badge-lg"><%= job.department %></span>
+        <h1 class="detail-title"><%= job.title %></h1>
+        <div class="detail-meta">
+          <span>&#128205; <%= job.location %></span>
+          <span>&#128188; <%= job.type %></span>
+          <% if (job.deadline) { %>
+            <span>&#128336; Deadline: <%= new Date(job.deadline).toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric'}) %></span>
+          <% } %>
+        </div>
+        <% if (job.salary_from || job.salary_to) { %>
+          <div class="salary-display">
+            <span class="salary-label">Salary</span>
+            <span class="salary-value">
+              <% if (job.salary_from && job.salary_to) { %>
+                <%= Number(job.salary_from).toLocaleString() %> - <%= Number(job.salary_to).toLocaleString() %> <%= job.currency %>
+              <% } else { %>
+                From <%= Number(job.salary_from).toLocaleString() %> <%= job.currency %>
+              <% } %>
+            </span>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="content-block">
+        <h2>About the Role</h2>
+        <div class="prose"><%- job.description.replace(/\n/g, '<br>') %></div>
+      </div>
+
+      <div class="content-block">
+        <h2>Requirements</h2>
+        <div class="prose"><%- job.requirements.replace(/\n/g, '<br>') %></div>
+      </div>
+
+      <% if (job.required_documents && job.required_documents.length > 0) { %>
+      <div class="content-block">
+        <h2>Required Documents</h2>
+        <p class="docs-intro">Please prepare these documents before applying:</p>
+        <ul class="docs-list">
+          <% job.required_documents.forEach(function(doc, i) { %>
+            <li class="docs-item">
+              <span class="doc-num"><%= i + 1 %></span>
+              <%= doc %>
+            </li>
+          <% }); %>
+        </ul>
+      </div>
+      <% } %>
+    </div>
+
+    <div class="detail-sidebar">
+      <div class="apply-card">
+        <h3>Ready to Apply?</h3>
+        <p>Join our team and help shape the future of technology education in Kazakhstan.</p>
+        <a href="/applications/apply/<%= job.id %>" class="btn btn-primary btn-full btn-lg">Apply Now</a>
+        <div class="apply-note">Takes about 10-15 minutes</div>
+      </div>
+      <div class="info-card">
+        <h4>Position Details</h4>
+        <div class="info-row"><span>Type</span><strong><%= job.type %></strong></div>
+        <div class="info-row"><span>Department</span><strong><%= job.department %></strong></div>
+        <div class="info-row"><span>Location</span><strong><%= job.location %></strong></div>
+        <% if (job.deadline) { %>
+          <div class="info-row"><span>Deadline</span><strong><%= new Date(job.deadline).toLocaleDateString('en-GB') %></strong></div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+</body>
+</html>

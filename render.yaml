@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: astanait-hr-portal
+    env: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: PORT
+        value: 10000
+      - key: DB_PATH
+        value: /data/hr_portal.db
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1

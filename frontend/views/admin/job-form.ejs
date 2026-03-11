@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= job ? 'Edit' : 'New' %> Vacancy - AITU HR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body class="admin-body">
+
+<%- include('../partials/admin-nav') %>
+
+<div class="admin-wrap">
+  <div class="container-narrow">
+    <div class="breadcrumb"><a href="/admin/jobs">Back to Jobs</a></div>
+    <h1><%= job ? 'Edit Vacancy' : 'Post New Vacancy' %></h1>
+
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+    <form class="admin-form" method="POST" action="<%= job ? '/admin/jobs/' + job.id + '/edit' : '/admin/jobs/new' %>">
+
+      <div class="form-section">
+        <div class="form-section-title"><span class="sec-num">01</span> Basic Info</div>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Job Title <span class="req">*</span></label>
+            <input type="text" name="title" class="form-input" required value="<%= job ? job.title : '' %>" placeholder="e.g. Senior Lecturer in Computer Science">
+          </div>
+          <div class="form-group">
+            <label>Department <span class="req">*</span></label>
+            <input type="text" name="department" class="form-input" required value="<%= job ? job.department : '' %>" placeholder="e.g. School of IT" list="dept-list">
+            <datalist id="dept-list">
+              <option value="School of Information Technology">
+              <option value="School of Digital Technologies">
+              <option value="School of Engineering and Natural Sciences">
+              <option value="Human Resources Department">
+              <option value="Finance Department">
+              <option value="Research and Development">
+              <option value="Student Affairs">
+              <option value="Academic Affairs">
+            </datalist>
+          </div>
+          <div class="form-group">
+            <label>Employment Type</label>
+            <select name="type" class="form-input">
+              <option value="full-time" <%= (!job || job.type === 'full-time') ? 'selected' : '' %>>Full-time</option>
+              <option value="part-time" <%= (job && job.type === 'part-time') ? 'selected' : '' %>>Part-time</option>
+              <option value="contract" <%= (job && job.type === 'contract') ? 'selected' : '' %>>Contract</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Location</label>
+            <input type="text" name="location" class="form-input" value="<%= job ? job.location : 'Astana, Kazakhstan' %>">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title"><span class="sec-num">02</span> Salary</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Salary From (KZT)</label>
+            <input type="number" name="salary_from" class="form-input" value="<%= job ? job.salary_from || '' : '' %>" placeholder="300000">
+          </div>
+          <div class="form-group">
+            <label>Salary To (KZT)</label>
+            <input type="number" name="salary_to" class="form-input" value="<%= job ? job.salary_to || '' : '' %>" placeholder="600000">
+          </div>
+          <div class="form-group">
+            <label>Currency</label>
+            <select name="currency" class="form-input">
+              <option value="KZT" <%= (!job || job.currency === 'KZT') ? 'selected' : '' %>>KZT</option>
+              <option value="USD" <%= (job && job.currency === 'USD') ? 'selected' : '' %>>USD</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Application Deadline</label>
+            <input type="date" name="deadline" class="form-input" value="<%= job ? job.deadline || '' : '' %>">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title"><span class="sec-num">03</span> Job Details</div>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Job Description <span class="req">*</span></label>
+            <textarea name="description" class="form-textarea" rows="8" required placeholder="Describe the role and responsibilities..."><%= job ? job.description : '' %></textarea>
+          </div>
+          <div class="form-group full">
+            <label>Requirements <span class="req">*</span></label>
+            <textarea name="requirements" class="form-textarea" rows="6" required placeholder="List education, experience and skills required..."><%= job ? job.requirements : '' %></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title"><span class="sec-num">04</span> Required Documents</div>
+        <p class="docs-help">List documents candidates must submit with their application:</p>
+        <div id="docsContainer">
+          <% var docs = (job && job.required_documents) ? job.required_documents : ['CV/Resume', 'Cover Letter']; %>
+          <% docs.forEach(function(doc, i) { %>
+            <div class="doc-input-row" id="dr<%= i %>">
+              <input type="text" name="required_documents" class="form-input" value="<%= doc %>" placeholder="e.g. Diploma copy">
+              <button type="button" class="btn btn-danger btn-xs" onclick="removeDoc(this)">Remove</button>
+            </div>
+          <% }); %>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="addDoc()">+ Add Document</button>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title"><span class="sec-num">05</span> Status</div>
+        <div class="form-group">
+          <label>Publication Status</label>
+          <select name="status" class="form-input">
+            <option value="active" <%= (!job || job.status === 'active') ? 'selected' : '' %>>Active (Published)</option>
+            <option value="draft" <%= (job && job.status === 'draft') ? 'selected' : '' %>>Draft (Hidden)</option>
+            <option value="closed" <%= (job && job.status === 'closed') ? 'selected' : '' %>>Closed</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-submit">
+        <a href="/admin/jobs" class="btn btn-ghost">Cancel</a>
+        <button type="submit" class="btn btn-primary btn-lg"><%= job ? 'Save Changes' : 'Publish Vacancy' %></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+<script>
+function addDoc() {
+  var c = document.getElementById('docsContainer');
+  var d = document.createElement('div');
+  d.className = 'doc-input-row';
+  d.innerHTML = '<input type="text" name="required_documents" class="form-input" placeholder="e.g. Reference letter"><button type="button" class="btn btn-danger btn-xs" onclick="removeDoc(this)">Remove</button>';
+  c.appendChild(d);
+}
+function removeDoc(btn) { btn.parentElement.remove(); }
+</script>
+</body>
+</html>

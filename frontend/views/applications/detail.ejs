@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= app.full_name %> - Application - AITU HR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body class="admin-body">
+
+<%- include('../partials/admin-nav') %>
+
+<div class="admin-wrap">
+  <div class="breadcrumb"><a href="/applications/job/<%= app.job_id %>">Back to Applications for "<%= app.job_title %>"</a></div>
+
+  <div class="app-layout">
+    <div class="app-main">
+      <div class="app-header">
+        <div class="app-avatar"><%= app.full_name.charAt(0).toUpperCase() %></div>
+        <div>
+          <h1><%= app.full_name %></h1>
+          <p class="app-pos">Applied for: <strong><%= app.job_title %></strong> - <%= app.department %></p>
+          <p class="app-date">Submitted: <%= new Date(app.created_at).toLocaleString('en-GB') %></p>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h2>Personal Information</h2>
+        <div class="info-grid">
+          <div class="info-row"><span>Full Name</span><strong><%= app.full_name %></strong></div>
+          <div class="info-row"><span>Email</span><a href="mailto:<%= app.email %>"><%= app.email %></a></div>
+          <% if (app.phone) { %><div class="info-row"><span>Phone</span><strong><%= app.phone %></strong></div><% } %>
+          <% if (app.birth_date) { %><div class="info-row"><span>Date of Birth</span><strong><%= app.birth_date %></strong></div><% } %>
+          <% if (app.address) { %><div class="info-row"><span>Address</span><strong><%= app.address %></strong></div><% } %>
+        </div>
+      </div>
+
+      <% if (app.education) { %>
+      <div class="detail-section">
+        <h2>Education</h2>
+        <div class="prose-block"><%- app.education.replace(/\n/g, '<br>') %></div>
+      </div>
+      <% } %>
+
+      <% if (app.experience) { %>
+      <div class="detail-section">
+        <h2>Work Experience</h2>
+        <div class="prose-block"><%- app.experience.replace(/\n/g, '<br>') %></div>
+      </div>
+      <% } %>
+
+      <% if (app.cover_letter) { %>
+      <div class="detail-section">
+        <h2>Cover Letter</h2>
+        <div class="prose-block"><%- app.cover_letter.replace(/\n/g, '<br>') %></div>
+      </div>
+      <% } %>
+
+      <div class="detail-section">
+        <h2>Documents</h2>
+        <div class="docs-grid">
+          <% if (app.resume_path) { %>
+            <a href="<%= app.resume_path %>" target="_blank" class="doc-card">
+              <span class="doc-card-icon">&#128196;</span>
+              <span class="doc-card-name">CV / Resume</span>
+              <span class="doc-card-link">View</span>
+            </a>
+          <% } %>
+          <% Object.keys(app.documents).forEach(function(name) { %>
+            <a href="<%= app.documents[name] %>" target="_blank" class="doc-card">
+              <span class="doc-card-icon">&#128206;</span>
+              <span class="doc-card-name"><%= name %></span>
+              <span class="doc-card-link">View</span>
+            </a>
+          <% }); %>
+          <% if (!app.resume_path && Object.keys(app.documents).length === 0) { %>
+            <p class="text-muted">No documents uploaded.</p>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-sidebar">
+      <div class="status-card">
+        <h3>Application Status</h3>
+        <div class="current-status">
+          <span class="status-badge status-<%= app.status %> status-lg" id="currentStatus"><%= app.status %></span>
+        </div>
+        <div class="status-form">
+          <select id="statusSelect" class="form-input">
+            <% ['new','reviewing','interview','offer','rejected'].forEach(function(s) { %>
+              <option value="<%= s %>" <%= app.status === s ? 'selected' : '' %>><%= s.charAt(0).toUpperCase() + s.slice(1) %></option>
+            <% }); %>
+          </select>
+          <textarea id="hrNotes" class="form-textarea" rows="4" placeholder="Internal notes (not visible to candidate)..."><%= app.hr_notes || '' %></textarea>
+          <button onclick="updateStatus()" class="btn btn-primary btn-full">Update Status</button>
+          <div id="statusMsg" style="display:none" class="status-msg"></div>
+        </div>
+      </div>
+      <div class="quick-card">
+        <h3>Quick Actions</h3>
+        <a href="mailto:<%= app.email %>?subject=Re: Your application for <%= app.job_title %> at AITU" class="action-link">Send Email</a>
+        <% if (app.resume_path) { %>
+          <a href="<%= app.resume_path %>" target="_blank" class="action-link">Open Resume</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+<script>
+async function updateStatus() {
+  var status = document.getElementById('statusSelect').value;
+  var notes = document.getElementById('hrNotes').value;
+  var msg = document.getElementById('statusMsg');
+  try {
+    var res = await fetch('/applications/<%= app.id %>/status', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: status, hr_notes: notes })
+    });
+    if (res.ok) {
+      msg.textContent = 'Status updated!';
+      msg.className = 'status-msg status-msg-ok';
+      document.getElementById('currentStatus').className = 'status-badge status-' + status + ' status-lg';
+      document.getElementById('currentStatus').textContent = status;
+    } else {
+      msg.textContent = 'Failed to update.';
+      msg.className = 'status-msg status-msg-err';
+    }
+  } catch(e) {
+    msg.textContent = 'Error: ' + e.message;
+    msg.className = 'status-msg status-msg-err';
+  }
+  msg.style.display = 'block';
+  setTimeout(function() { msg.style.display = 'none'; }, 3000);
+}
+</script>
+</body>
+</html>

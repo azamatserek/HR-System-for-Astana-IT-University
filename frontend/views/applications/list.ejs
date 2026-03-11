@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Applications: <%= job.title %> - AITU HR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body class="admin-body">
+
+<%- include('../partials/admin-nav') %>
+
+<div class="admin-wrap">
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb"><a href="/admin/jobs">Back to Jobs</a></div>
+      <h1><%= job.title %></h1>
+      <p class="page-sub"><%= job.department %></p>
+    </div>
+    <a href="/jobs/<%= job.id %>" target="_blank" class="btn btn-ghost btn-sm">View Public Listing</a>
+  </div>
+
+  <div class="filter-pills">
+    <% var statusMap = {}; stats.forEach(function(s) { statusMap[s.status] = s.count; }); %>
+    <a href="?" class="pill <%= !filterStatus ? 'pill-active' : '' %>">All <strong><%= applications.length %></strong></a>
+    <% ['new','reviewing','interview','offer','rejected'].forEach(function(s) { %>
+      <a href="?status=<%= s %>" class="pill pill-<%= s %> <%= filterStatus === s ? 'pill-active' : '' %>">
+        <%= s.charAt(0).toUpperCase() + s.slice(1) %> <strong><%= statusMap[s] || 0 %></strong>
+      </a>
+    <% }); %>
+  </div>
+
+  <% if (applications.length === 0) { %>
+    <div class="empty-state">
+      <div class="empty-icon">&#128235;</div>
+      <h3>No applications yet</h3>
+      <p>Candidates will appear here once they apply.</p>
+    </div>
+  <% } else { %>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Candidate</th><th>Contact</th><th>Status</th><th>Applied</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% applications.forEach(function(app, i) { %>
+            <tr>
+              <td class="td-num"><%= i + 1 %></td>
+              <td>
+                <strong><%= app.full_name %></strong>
+                <% if (app.resume_path) { %><br><a href="<%= app.resume_path %>" target="_blank" class="doc-link">Resume</a><% } %>
+              </td>
+              <td>
+                <div><%= app.email %></div>
+                <% if (app.phone) { %><div class="text-muted"><%= app.phone %></div><% } %>
+              </td>
+              <td><span class="status-badge status-<%= app.status %>"><%= app.status %></span></td>
+              <td class="text-muted"><%= new Date(app.created_at).toLocaleDateString('en-GB') %></td>
+              <td><a href="/applications/<%= app.id %>" class="btn btn-primary btn-xs">View</a></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>
+</body>
+</html>

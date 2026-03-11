@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR Login - AITU</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body class="login-body">
+  <div class="login-box">
+    <div class="login-brand">
+      <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+        <rect width="44" height="44" rx="11" fill="#0057FF"/>
+        <path d="M10 30L18 14L26 24L32 18" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="32" cy="18" r="3" fill="white"/>
+      </svg>
+      <div>
+        <div class="login-brand-name">AITU Careers</div>
+        <div class="login-brand-sub">HR Portal</div>
+      </div>
+    </div>
+
+    <h1 class="login-title">Sign In</h1>
+    <p class="login-sub">HR staff access only</p>
+
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+    <form method="POST" action="/login" class="login-form">
+      <input type="hidden" name="redirect" value="<%= redirect %>">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" name="email" class="form-input" required placeholder="hr@astanait.edu.kz" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" class="form-input" required placeholder="Password" autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary btn-full btn-lg">Sign In</button>
+    </form>
+
+    <div class="login-back"><a href="/jobs">Back to Job Listings</a></div>
+
+    <div class="login-hint">
+      <strong>Default credentials:</strong><br>
+      HR: hr@astanait.edu.kz / Admin@2024<br>
+      Admin: admin@astanait.edu.kz / SuperAdmin@2024
+    </div>
+  </div>
+</body>
+</html>
